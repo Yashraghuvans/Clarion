@@ -1,0 +1,46 @@
+# --- Salesforce CLI / DX ---
+.sf/
+.sfdx/
+.localdevserver/
+deploy-options.json
+
+# --- Node / LWC ---
+node_modules/
+.npm-cache/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+.eslintcache
+coverage/
+**/__tests__/**/*.snap
+
+# --- OS & editors ---
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+.idea/
+*.iml
+.vscode/
+!.vscode/extensions.json
+!.vscode/settings.json.example
+
+# --- Secrets & local env (never commit) ---
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+auth.json
+
+# --- Logs & scratch artifacts ---
+*.log
+.cache/
+tmp/
+temp/
+
+# --- Optional local tooling output ---
+.scannerwork/
+.pmdCache
+**/apexdb/

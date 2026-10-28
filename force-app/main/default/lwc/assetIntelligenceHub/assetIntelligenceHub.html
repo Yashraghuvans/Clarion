@@ -1,0 +1,28 @@
+<template>
+    <div class="slds-grid slds-wrap slds-gutters_direct-medium">
+        <div class="slds-col slds-size_1-of-1 slds-large-size_2-of-3">
+            <lightning-card title="Asset overview" icon-name="standard:asset_object">
+                <div class="slds-p-horizontal_medium slds-p-bottom_medium">
+                    <template lwc:if={recordId}>
+                        <lightning-record-view-form
+                            record-id={recordId}
+                            object-api-name="Asset"
+                            layout-type="Full"
+                            mode="view"
+                        ></lightning-record-view-form>
+                    </template>
+                    <template lwc:else>
+                        <p class="slds-text-body_small">Open an Asset record to view details.</p>
+                    </template>
+                </div>
+            </lightning-card>
+        </div>
+
+        <div class="slds-col slds-size_1-of-1 slds-large-size_1-of-3">
+            <c-investigate-failure
+                record-id={recordId}
+                object-api-name="Asset"
+            ></c-investigate-failure>
+        </div>
+    </div>
+</template>

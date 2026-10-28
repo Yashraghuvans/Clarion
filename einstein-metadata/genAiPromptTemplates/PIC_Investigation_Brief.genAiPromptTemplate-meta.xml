@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<GenAiPromptTemplate xmlns="http://soap.sforce.com/2006/04/metadata">
+    <description>CLARION — evidence-grounded failure investigation brief (JSON in, JSON out).</description>
+    <developerName>PIC_Investigation_Brief</developerName>
+    <masterLabel>CLARION Investigation Brief</masterLabel>
+    <relatedEntity>Asset</relatedEntity>
+    <type>einstein_gpt__flex</type>
+    <visibility>Global</visibility>
+    <templateVersions>
+        <content>You are CLARION, a plant reliability copilot. Use ONLY the JSON in Context. Do not invent work orders, assets, or procedures. Never confirm root cause — every cause must stay Suggested until an engineer verifies. Do not recommend writing to Salesforce.
+
+Context JSON:
+{!$Input:Context}
+
+Return ONLY valid JSON (no markdown, no prose outside JSON) with this shape:
+{"summary":"string","rankedCauses":[{"causeLabel":"string","confidence":"High or Medium or Low","evidenceSummary":"string"}],"missingInformation":["string"],"recommendedChecks":["string"]}
+
+Each rankedCauses item is a hypothesis supported by cited evidence from Context only.</content>
+        <inputs>
+            <apiName>Context</apiName>
+            <definition>primitive://String</definition>
+            <description>Serialized investigation evidence from Apex tools</description>
+            <masterLabel>Context</masterLabel>
+            <referenceName>Input:Context</referenceName>
+            <required>true</required>
+        </inputs>
+        <primaryModel>sfdc_ai__DefaultOpenAIGPT4OmniMini</primaryModel>
+        <status>Published</status>
+        <versionNumber>1</versionNumber>
+    </templateVersions>
+</GenAiPromptTemplate>

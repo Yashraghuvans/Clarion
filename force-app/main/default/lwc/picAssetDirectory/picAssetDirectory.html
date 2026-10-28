@@ -1,0 +1,19 @@
+<template>
+    <lightning-card title="Asset intelligence directory" icon-name="standard:asset_object">
+        <div class="slds-p-horizontal_medium slds-p-bottom_medium">
+            <p class="slds-text-body_small slds-m-bottom_small">
+                Select an asset to open the CLARION record hub (full fields + investigation).
+            </p>
+            <template lwc:if={errorMessage}>
+                <div class="slds-text-color_error slds-m-bottom_small" role="alert">{errorMessage}</div>
+            </template>
+            <lightning-datatable
+                key-field="assetId"
+                data={rows}
+                columns={columns}
+                hide-checkbox-column
+                onrowaction={handleRowAction}
+            ></lightning-datatable>
+        </div>
+    </lightning-card>
+</template>

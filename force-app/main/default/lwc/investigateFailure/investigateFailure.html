@@ -1,0 +1,268 @@
+<template>
+    <lightning-card title="Plant Intelligence Copilot" icon-name="standard:maintenance_plan">
+        <div class="slds-p-horizontal_medium slds-p-bottom_medium">
+            <p class="slds-text-body_small slds-m-bottom_small">
+                Investigate recurring failures using evidence from Work Order history.
+            </p>
+
+            <template lwc:if={hasSavedInvestigation}>
+                <p class="slds-text-body_small slds-text-color_weak slds-m-bottom_x-small">
+                    {lastInvestigationLabel}
+                </p>
+                <lightning-button
+                    label="View last investigation"
+                    onclick={handleViewSaved}
+                    disabled={isLoading}
+                    class="slds-m-right_x-small"
+                ></lightning-button>
+                <lightning-button
+                    label="Re-investigate"
+                    variant="brand"
+                    onclick={handleInvestigate}
+                    disabled={isLoading}
+                ></lightning-button>
+            </template>
+            <template lwc:else>
+                <lightning-button
+                    label="Investigate This Failure"
+                    variant="brand"
+                    onclick={handleInvestigate}
+                    disabled={isLoading}
+                ></lightning-button>
+            </template>
+
+            <template lwc:if={isLoading}>
+                <div class="slds-m-top_medium">
+                    <lightning-spinner alternative-text="Loading investigation" size="small"></lightning-spinner>
+                </div>
+            </template>
+
+            <template lwc:if={errorMessage}>
+                <div class="slds-m-top_medium">
+                    <div class="slds-text-color_error" role="alert">{errorMessage}</div>
+                </div>
+            </template>
+        </div>
+    </lightning-card>
+
+    <template lwc:if={showModal}>
+        <section
+            role="dialog"
+            tabindex="-1"
+            aria-modal="true"
+            aria-labelledby="clarion-modal-heading"
+            class="slds-modal slds-fade-in-open slds-modal_large"
+            onclick={handleBackdropClick}
+        >
+            <div class="slds-modal__container" onclick={handleModalClick}>
+                <header class="slds-modal__header">
+                    <lightning-button-icon
+                        icon-name="utility:close"
+                        alternative-text="Close"
+                        variant="bare-inverse"
+                        class="slds-modal__close"
+                        onclick={handleCloseModal}
+                    ></lightning-button-icon>
+                    <h2 id="clarion-modal-heading" class="slds-modal__title slds-hyphenate">
+                        {modalTitle}
+                    </h2>
+                    <p class="slds-m-top_x-small">
+                        <span class={modeBadgeClass}>{modeLabel}</span>
+                    </p>
+                </header>
+
+                <div class="slds-modal__content slds-p-around_medium modal-body-scroll">
+                    <template lwc:if={showAiStatusBanner}>
+                        <div class="slds-notify slds-notify_alert slds-alert_warning slds-m-bottom_medium" role="alert">
+                            {aiStatusMessage}
+                        </div>
+                    </template>
+
+                    <div class="kpi-grid slds-m-bottom_medium">
+                        <div class="kpi-card">
+                            <p class="kpi-label">Primary failure code</p>
+                            <p class="kpi-value">{primaryFailureCode}</p>
+                            <p class="kpi-sub">Family: {assetFamily}</p>
+                        </div>
+                        <div class="kpi-card">
+                            <p class="kpi-label">Data quality</p>
+                            <p class="kpi-value">
+                                <span class={dataQualityBadgeClass}>{dataQuality}</span>
+                            </p>
+                            <p class="kpi-sub">{historyCount} completed Work Order(s) on asset</p>
+                        </div>
+                        <div class="kpi-card">
+                            <p class="kpi-label">Similar failures</p>
+                            <p class="kpi-value">{similarCount}</p>
+                            <p class="kpi-sub">Same code and product family</p>
+                        </div>
+                        <div class="kpi-card">
+                            <p class="kpi-label">Repeat on this asset</p>
+                            <p class="kpi-value">{repeatOnAssetCount}</p>
+                            <lightning-progress-bar
+                                value={repeatSignalPercent}
+                                size="small"
+                                class="slds-m-top_x-small"
+                            ></lightning-progress-bar>
+                            <p class="kpi-sub">Share of history with primary code</p>
+                        </div>
+                    </div>
+
+                    <div class="chart-grid slds-m-bottom_medium">
+                        <article class="slds-box chart-panel">
+                            <h3 class="slds-text-heading_small slds-m-bottom_small">Failure code pattern (this asset)</h3>
+                            <template lwc:if={hasFailureCodeChart}>
+                                <ul class="chart-list" role="list">
+                                    <template for:each={failureCodeChartRows} for:item="row">
+                                        <li key={row.key} class="chart-row">
+                                            <span class="chart-code" title={row.code}>{row.code}</span>
+                                            <div class="chart-bar-track" aria-hidden="true">
+                                                <div
+                                                    class={row.barClass}
+                                                    style={row.barStyle}
+                                                ></div>
+                                            </div>
+                                            <span class="chart-count">{row.count}</span>
+                                        </li>
+                                    </template>
+                                </ul>
+                                <p class="slds-text-body_small slds-text-color_weak slds-m-top_x-small">
+                                    Bar length is relative count within asset history. Highlight = primary code.
+                                </p>
+                            </template>
+                            <template lwc:else>
+                                <p class="slds-text-body_small">Not enough history to chart failure codes.</p>
+                            </template>
+                        </article>
+
+                        <article class="slds-box chart-panel">
+                            <h3 class="slds-text-heading_small slds-m-bottom_small">Similar failures — asset vs fleet</h3>
+                            <template lwc:if={hasSimilarSplitChart}>
+                                <div class="stacked-bar" role="img" aria-label="Similar failure distribution">
+                                    <div
+                                        class="stacked-segment stacked-segment_asset"
+                                        style={similarAssetSegmentStyle}
+                                    ></div>
+                                    <div
+                                        class="stacked-segment stacked-segment_fleet"
+                                        style={similarFleetSegmentStyle}
+                                    ></div>
+                                </div>
+                                <div class="stacked-legend slds-m-top_small">
+                                    <span class="legend-item">
+                                        <span class="legend-swatch legend-swatch_asset"></span>
+                                        This asset ({similarOnThisAssetCount})
+                                    </span>
+                                    <span class="legend-item">
+                                        <span class="legend-swatch legend-swatch_fleet"></span>
+                                        Other assets ({similarOnFleetCount})
+                                    </span>
+                                </div>
+                            </template>
+                            <template lwc:else>
+                                <p class="slds-text-body_small">No similar failures to compare across the fleet.</p>
+                            </template>
+                        </article>
+                    </div>
+
+                    <template lwc:if={hasAiBrief}>
+                        <article class="slds-box slds-theme_shade section-block">
+                            <h3 class="slds-text-heading_small slds-m-bottom_x-small">
+                                Investigation brief
+                            </h3>
+                            <p class="slds-text-body_regular slds-m-bottom_small">{aiSummary}</p>
+                            <p class="slds-text-body_small slds-text-color_weak">
+                                Suggested causes are not confirmed until reviewed by an authorized engineer.
+                            </p>
+                        </article>
+
+                        <template lwc:if={hasCauseTable}>
+                            <div class="section-block">
+                                <h3 class="slds-text-heading_small slds-m-bottom_x-small">Ranked suggested causes</h3>
+                                <lightning-datatable
+                                    key-field="id"
+                                    data={causeTableData}
+                                    columns={causeColumns}
+                                    hide-checkbox-column
+                                ></lightning-datatable>
+                            </div>
+                        </template>
+
+                        <template lwc:if={hasMissingInfo}>
+                            <div class="section-block">
+                                <h3 class="slds-text-heading_small slds-m-bottom_x-small">Missing information</h3>
+                                <ul class="slds-list_dotted">
+                                    <template for:each={missingInfoRows} for:item="row">
+                                        <li key={row.key}>{row.label}</li>
+                                    </template>
+                                </ul>
+                            </div>
+                        </template>
+
+                        <template lwc:if={hasRecommendedChecks}>
+                            <div class="section-block">
+                                <h3 class="slds-text-heading_small slds-m-bottom_x-small">Recommended checks</h3>
+                                <ul class="slds-list_dotted">
+                                    <template for:each={recommendedCheckRows} for:item="row">
+                                        <li key={row.key}>{row.label}</li>
+                                    </template>
+                                </ul>
+                            </div>
+                        </template>
+                    </template>
+
+                    <div class="section-block">
+                        <h3 class="slds-text-heading_small slds-m-bottom_x-small">Asset failure history</h3>
+                        <template lwc:if={hasHistoryTable}>
+                            <lightning-datatable
+                                key-field="id"
+                                data={historyTableData}
+                                columns={historyColumns}
+                                hide-checkbox-column
+                            ></lightning-datatable>
+                        </template>
+                        <template lwc:else>
+                            <p class="slds-text-body_small">No completed Work Orders found for this asset.</p>
+                        </template>
+                    </div>
+
+                    <div class="section-block">
+                        <h3 class="slds-text-heading_small slds-m-bottom_x-small">Similar failures</h3>
+                        <template lwc:if={hasSimilarTable}>
+                            <lightning-datatable
+                                key-field="id"
+                                data={similarTableData}
+                                columns={similarColumns}
+                                hide-checkbox-column
+                            ></lightning-datatable>
+                        </template>
+                        <template lwc:else>
+                            <p class="slds-text-body_small">No similar failures found.</p>
+                        </template>
+                    </div>
+
+                    <div class="section-block">
+                        <h3 class="slds-text-heading_small slds-m-bottom_x-small">Approved procedure</h3>
+                        <template lwc:if={procedureFound}>
+                            <div class="slds-box slds-theme_default">
+                                <p class="slds-text-title_bold">{procedureReference}</p>
+                                <template lwc:if={procedureVersion}>
+                                    <p class="slds-text-body_small slds-m-top_xx-small">Version {procedureVersion}</p>
+                                </template>
+                                <p class="slds-text-body_regular slds-m-top_x-small">{procedureSummary}</p>
+                            </div>
+                        </template>
+                        <template lwc:else>
+                            <p class="slds-text-body_small">No active approved procedure on file for this failure code.</p>
+                        </template>
+                    </div>
+                </div>
+
+                <footer class="slds-modal__footer">
+                    <lightning-button label="Close" onclick={handleCloseModal}></lightning-button>
+                </footer>
+            </div>
+        </section>
+        <div class="slds-backdrop slds-backdrop_open"></div>
+    </template>
+</template>

@@ -14,11 +14,19 @@ CLARION helps maintenance and field teams investigate **recurring equipment fail
 
 ## Demo
 
-**Launch walkthrough** (Investigate This Failure, modal, history, optional AI):
+**Launch walkthrough** — Investigate This Failure, modal, history, optional AI.
 
-<video controls width="100%" src="https://github.com/Yashraghuvans/Clarion/raw/main/assets/clarion-launch.mp4"></video>
+<p align="center">
+  <video controls playsinline width="960" poster="assets/clarion-logo.jpg">
+    <source src="https://raw.githubusercontent.com/Yashraghuvans/Clarion/main/assets/clarion-launch.mp4" type="video/mp4">
+    <source src="assets/clarion-launch.mp4" type="video/mp4">
+    <a href="https://github.com/Yashraghuvans/Clarion/blob/main/assets/clarion-launch.mp4">Play clarion-launch.mp4 on GitHub</a>
+  </video>
+</p>
 
-https://github.com/Yashraghuvans/Clarion/blob/main/assets/clarion-launch.mp4
+<p align="center">
+  <a href="https://github.com/Yashraghuvans/Clarion/blob/main/assets/clarion-launch.mp4"><strong>▶ Open in GitHub viewer</strong></a> (use if the embed does not start)
+</p>
 
 ---
 

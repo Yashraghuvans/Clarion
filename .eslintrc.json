@@ -1,0 +1,9 @@
+{
+  "extends": ["@salesforce/eslint-config-lwc/recommended"],
+  "overrides": [
+    {
+      "files": ["force-app/main/default/lwc/**/*.js"],
+      "extends": ["@salesforce/eslint-config-lwc/recommended"]
+    }
+  ]
+}

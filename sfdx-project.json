@@ -1,0 +1,20 @@
+{
+  "packageDirectories": [
+    {
+      "path": "force-app",
+      "default": true,
+      "package": "Clarion",
+      "versionName": "ver 0.1",
+      "versionNumber": "0.1.0.NEXT"
+    }
+  ],
+  "name": "plant-intelligence-copilot",
+  "namespace": "clarion",
+  "sfdcLoginUrl": "https://login.salesforce.com",
+  "sourceApiVersion": "62.0",
+  "packageAliases": {
+    "Clarion": "0HodM0000006aTpSAI",
+    "Clarion@0.1.0-1": "04tdM000000eQgXQAU",
+    "Clarion@0.1.0-2": "04tdM000000eQrpQAE"
+  }
+}

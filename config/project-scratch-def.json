@@ -1,0 +1,13 @@
+{
+  "orgName": "Plant Intelligence Copilot",
+  "edition": "Developer",
+  "features": ["EnableSetPasswordInApi", "ServiceCloud", "FieldService:5"],
+  "settings": {
+    "lightningExperienceSettings": {
+      "enableS1DesktopEnabled": true
+    },
+    "fieldServiceSettings": {
+      "fieldServiceOrgPref": true
+    }
+  }
+}

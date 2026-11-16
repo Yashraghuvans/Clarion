@@ -17,7 +17,7 @@ CLARION helps maintenance and field teams investigate **recurring equipment fail
 **Launch walkthrough** — Investigate This Failure, modal, history, optional AI.
 
 
-<video src="https://github.com/user-attachments/assets/0073591c-b3a2-4245-86bf-cfd94fc18e85"
+<video src="https://github.com/user-attachments/assets/c31e7444-d243-45a3-8608-7bd1f91af3ff"
        controls
        width="100%">
 </video>

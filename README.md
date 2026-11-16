@@ -12,19 +12,6 @@ CLARION helps maintenance and field teams investigate **recurring equipment fail
 
 ---
 
-## Demo
-
-**Launch walkthrough** — Investigate This Failure, modal, history, optional AI.
-
-
-<video src="https://github.com/user-attachments/assets/c31e7444-d243-45a3-8608-7bd1f91af3ff"
-       controls
-       width="100%">
-</video>
-
-
----
-
 ## Why CLARION
 
 | Problem | CLARION |
@@ -33,6 +20,10 @@ CLARION helps maintenance and field teams investigate **recurring equipment fail
 | Context buried in old Work Orders | One action: **Investigate This Failure** on the Asset |
 | Generic AI guesses | **Grounded** briefs tied to Work Order evidence; AI is optional and read-only |
 | Black-box diagnoses | Causes labeled **Suggested** until an engineer verifies |
+
+---
+
+[video](https://github.com/user-attachments/assets/c31e7444-d243-45a3-8608-7bd1f91af3ff)
 
 ---
 

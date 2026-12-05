@@ -56,6 +56,7 @@ export default class InvestigateFailure extends LightningElement {
     isLoading = false;
     showModal = false;
     errorMessage;
+    saveWarning;
     result;
     savedSnapshot;
 
@@ -354,6 +355,7 @@ export default class InvestigateFailure extends LightningElement {
 
     handleViewSaved() {
         this.errorMessage = undefined;
+        this.saveWarning = undefined;
         try {
             this.result = JSON.parse(this.savedSnapshot.investigationJson);
             this.showModal = true;
@@ -364,6 +366,7 @@ export default class InvestigateFailure extends LightningElement {
 
     async handleInvestigate() {
         this.errorMessage = undefined;
+        this.saveWarning = undefined;
         this.showModal = false;
 
         const targetAssetId = this.assetId;
@@ -378,18 +381,27 @@ export default class InvestigateFailure extends LightningElement {
         this.isLoading = true;
         try {
             this.result = await investigate({ assetId: targetAssetId });
+            this.showModal = true;
+            await this.saveSnapshot(targetAssetId);
+        } catch (error) {
+            this.errorMessage = this.reduceError(error);
+        } finally {
+            this.isLoading = false;
+        }
+    }
+
+    // A failed save (e.g. read-only access to the Asset) must not hide the result.
+    async saveSnapshot(assetId) {
+        try {
             await saveLastInvestigation({
-                assetId: targetAssetId,
+                assetId,
                 investigationJson: JSON.stringify(this.result)
             });
             if (this.wiredSavedResult) {
                 await refreshApex(this.wiredSavedResult);
             }
-            this.showModal = true;
         } catch (error) {
-            this.errorMessage = this.reduceError(error);
-        } finally {
-            this.isLoading = false;
+            this.saveWarning = `This investigation could not be saved to the Asset: ${this.reduceError(error)}`;
         }
     }
 

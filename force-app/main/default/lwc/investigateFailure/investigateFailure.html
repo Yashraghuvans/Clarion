@@ -72,6 +72,12 @@
                 </header>
 
                 <div class="slds-modal__content slds-p-around_medium modal-body-scroll">
+                    <template lwc:if={saveWarning}>
+                        <div class="slds-notify slds-notify_alert slds-alert_warning slds-m-bottom_medium" role="alert">
+                            {saveWarning}
+                        </div>
+                    </template>
+
                     <template lwc:if={showAiStatusBanner}>
                         <div class="slds-notify slds-notify_alert slds-alert_warning slds-m-bottom_medium" role="alert">
                             {aiStatusMessage}

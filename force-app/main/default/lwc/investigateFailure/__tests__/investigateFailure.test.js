@@ -129,4 +129,25 @@ describe('c-investigate-failure', () => {
         expect(alert).not.toBeNull();
         expect(alert.textContent).toContain('Investigation failed');
     });
+
+    it('shows the result and a warning when saving the snapshot fails', async () => {
+        getLastInvestigation.mockResolvedValue({ hasSnapshot: false });
+        investigate.mockResolvedValue(MOCK_RESPONSE);
+        saveLastInvestigation.mockRejectedValue({ body: { message: 'No edit access' } });
+
+        const element = createElement('c-investigate-failure', {
+            is: InvestigateFailure
+        });
+        element.recordId = '02i000000000001AAA';
+        element.objectApiName = 'Asset';
+        document.body.appendChild(element);
+
+        element.shadowRoot.querySelector('lightning-button').click();
+        // eslint-disable-next-line @lwc/lwc/no-async-operation
+        await new Promise((resolve) => setTimeout(resolve, 0));
+
+        expect(element.shadowRoot.querySelector('[role="dialog"]')).not.toBeNull();
+        expect(element.shadowRoot.textContent).toContain('could not be saved');
+        expect(element.shadowRoot.textContent).toContain('No edit access');
+    });
 });

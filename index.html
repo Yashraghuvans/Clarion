@@ -157,6 +157,12 @@
   .tools article:first-child code { color: #bdf1f5; }
   .tools code { color: var(--accent); }
 
+  .faq { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 16px; margin-top: 36px; align-items: start; }
+  .faq details { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 18px 22px; }
+  .faq summary { cursor: pointer; font-weight: 700; }
+  .faq summary:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+  .faq p { margin-top: 10px; color: var(--muted); }
+
   .trust { background: color-mix(in srgb, var(--surface) 82%, transparent); border-block: 1px solid var(--line); }
   dl { display: grid; grid-template-columns: 1fr 1fr; gap: 32px 56px; margin-top: 36px; }
   dt { font-weight: 700; margin-bottom: 4px; }
@@ -167,7 +173,7 @@
   footer { border-top: 1px solid var(--line); padding-block: 40px; }
 
   @media (max-width: 860px) {
-    .hero, .split, .tools, dl, .sf-page { grid-template-columns: 1fr; }
+    .hero, .split, .tools, dl, .sf-page, .faq { grid-template-columns: 1fr; }
     .sf-page > :first-child { order: 1; }
     .sf-card dl { grid-template-columns: 1fr; }
     .sf-backdrop { padding: 8px; }
@@ -175,7 +181,7 @@
     .hero { min-height: 0; gap: 32px; }
     .tools article:first-child { grid-row: auto; min-height: 200px; }
     section { padding-block: 60px; }
-    .links a:not(.btn) { display: none; }
+    .links a:not(.btn):not([href="guide.html"]) { display: none; }
   }
   @supports (animation-timeline: view()) {
     @media (prefers-reduced-motion: no-preference) {
@@ -209,6 +215,7 @@
       <a href="#demo">Demo</a>
       <a href="#how">How it works</a>
       <a href="#security">Security</a>
+      <a href="guide.html">Guide</a>
       <a href="https://github.com/Yashraghuvans/Clarion">GitHub</a>
       <a class="btn solid" href="#install">Install</a>
     </div>
@@ -330,13 +337,30 @@
     </div>
   </section>
 
+  <section id="faq" class="wrap">
+    <h2>Questions before you install</h2>
+    <div class="faq">
+      <details><summary>Do I need Einstein or an AI model?</summary><p>No. By default the brief is built by rules inside your org. An Einstein prompt template is an optional extra.</p></details>
+      <details><summary>Does my data leave Salesforce?</summary><p>The default brief makes no external calls.</p></details>
+      <details><summary>Does it change my records?</summary><p>The AI never writes. CLARION saves the latest investigation result on the Asset, so the next person can open it.</p></details>
+      <details><summary>What if an asset has little history?</summary><p>One completed Work Order is marked sparse. With none, no brief is written and the result says so.</p></details>
+      <details><summary>Can I use my own procedures?</summary><p>The package includes six sample procedures. To use your own, deploy from source and edit the <code>PIC_ApprovedProcedures</code> static resource.</p></details>
+      <details><summary>Is it on AppExchange?</summary><p>No. You install it from the link below, and Salesforce asks you to acknowledge that during installation.</p></details>
+    </div>
+  </section>
+
   <section id="install" class="wrap">
     <h2>Install CLARION</h2>
     <p class="muted">You need Lightning Experience with Field Service enabled. Einstein is optional.</p>
     <div class="actions">
       <a class="btn solid" href="https://login.salesforce.com/packaging/installPackage.apexp?p0=04tdM000000eQrpQAE">Install package 0.1.0-2</a>
-      <a class="btn" href="https://github.com/Yashraghuvans/Clarion/blob/main/INSTALL.md">Read the guide</a>
+      <a class="btn" href="guide.html">Read the guide</a>
     </div>
+    <ol class="flow">
+      <li><h3>Assign access</h3><p class="muted">Give users the Plant Intelligence Copilot User permission set. <a href="guide.html#setup">Set up users</a></p></li>
+      <li><h3>Record the evidence</h3><p class="muted">Add Failure Code, Technician Notes and Resolution Summary to Work Orders. <a href="guide.html#data">Prepare your data</a></p></li>
+      <li><h3>Investigate</h3><p class="muted">Open an Asset in the Clarion app and click Investigate This Failure. <a href="guide.html#use">Run an investigation</a></p></li>
+    </ol>
     <p class="muted shot">Or deploy from source:</p>
     <pre tabindex="0"><code>git clone https://github.com/Yashraghuvans/Clarion.git
 cd Clarion

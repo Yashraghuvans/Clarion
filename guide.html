@@ -1,0 +1,401 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CLARION User Guide: install, set up and use</title>
+<meta name="description" content="How to install CLARION Plant Intelligence Copilot in Salesforce, set it up, and investigate recurring equipment failures.">
+<link rel="icon" href="assets/clarion-icon-only.jpg">
+<style>
+  :root { color-scheme: light dark; --bg: #ffffff; --surface: #f1f5fa; --text: #0c1b33; --muted: #4a5a73;
+    --line: #d8e0ea; --accent: #07707c; --tint: #e5f3f4; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #08111f; --surface: #101c30; --text: #e8eef7; --muted: #9fb0c8; --line: #22324c; --accent: #3cc9d4; --tint: #0e2a38; }
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body { background: var(--bg); color: var(--text); line-height: 1.6;
+    font-family: "Avenir Next", "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif; }
+  a { color: var(--accent); }
+  a:focus-visible, summary:focus-visible, input:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  [hidden] { display: none !important; }
+
+  header { position: sticky; top: 0; z-index: 10; background: var(--bg); border-bottom: 1px solid var(--line); }
+  .bar { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding-inline: 32px; }
+  .top { height: 60px; border-bottom: 1px solid var(--line); }
+  .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; letter-spacing: .08em; color: var(--text); text-decoration: none; }
+  .brand img { width: 32px; height: 32px; border-radius: 8px; }
+  .links { display: flex; gap: 24px; }
+  .links a { color: var(--text); text-decoration: none; font-weight: 600; font-size: .95rem; }
+  .links a:hover { color: var(--accent); }
+  .sub { justify-content: flex-start; gap: 48px; height: 56px; }
+  .sub strong { font-size: 1.2rem; white-space: nowrap; }
+  .sub span { align-self: stretch; display: grid; place-items: center; padding-inline: 20px; font-weight: 700; font-size: .95rem; border-bottom: 3px solid var(--accent); }
+
+  .layout { display: grid; grid-template-columns: 320px minmax(0, 1fr) 220px; align-items: start; }
+  .side, .contents { position: sticky; top: 117px; max-height: calc(100vh - 117px); overflow-y: auto; }
+  .side { height: calc(100vh - 117px); border-right: 1px solid var(--line); padding-block: 24px; font-size: .92rem; }
+  .side input { display: block; width: calc(100% - 48px); margin: 0 24px 16px; padding: 8px 12px; font: inherit; color: var(--text);
+    background: var(--bg); border: 1px solid var(--line); border-radius: 6px; }
+  .menu > summary { display: none; }
+  .side details details > summary { cursor: pointer; font-weight: 700; padding: 8px 24px; }
+  .side ul { list-style: none; }
+  .side li a { display: block; padding: 7px 24px 7px 40px; color: var(--text); text-decoration: none; border-left: 4px solid transparent; }
+  .side li a:hover { color: var(--accent); }
+  .side a[aria-current] { background: var(--tint); border-left-color: var(--accent); color: var(--accent); font-weight: 600; }
+  .empty { padding: 8px 24px; color: var(--muted); }
+
+  main { padding: 24px 40px 80px; max-width: 900px; width: 100%; min-width: 0; }
+  .crumbs { font-size: .88rem; color: var(--muted); margin-bottom: 28px; }
+  .crumbs a { font-weight: 700; color: var(--text); text-decoration: none; }
+  article { scroll-margin-top: 220px; }
+  article + article { margin-top: 64px; }
+  h1 { font-size: clamp(1.9rem, 3.4vw, 2.6rem); line-height: 1.15; letter-spacing: -0.02em; margin-bottom: 18px; }
+  h2 { font-size: 1.65rem; line-height: 1.2; margin: 40px 0 16px; scroll-margin-top: 136px; }
+  h3 { font-size: 1.1rem; margin: 28px 0 8px; }
+  p, main ul, main ol { margin-bottom: 14px; }
+  main ul, main ol { padding-left: 22px; }
+  li { margin-bottom: 6px; }
+  figure { margin: 20px 0 24px; }
+  figure a { display: block; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; background: #fff; }
+  figure img { display: block; width: 100%; height: auto; }
+  figcaption { font-size: .86rem; color: var(--muted); margin-top: 8px; }
+  .table { overflow-x: auto; margin-bottom: 22px; border: 1px solid var(--line); border-radius: 6px; }
+  table { border-collapse: collapse; width: 100%; font-size: .93rem; }
+  th, td { text-align: left; vertical-align: top; padding: 13px 16px; border-bottom: 1px solid var(--line); }
+  th { background: var(--surface); border-bottom: 3px solid var(--accent); }
+  tr:last-child td { border-bottom: 0; }
+  code { font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: .87em; overflow-wrap: anywhere; }
+  pre { background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 16px 18px; overflow-x: auto; margin-bottom: 18px; }
+  pre code { overflow-wrap: normal; }
+  .note { background: var(--tint); border-left: 4px solid var(--accent); border-radius: 4px; padding: 18px 20px 18px 52px; margin-block: 22px; position: relative; }
+  .note::before { content: "i"; position: absolute; left: 18px; top: 20px; width: 20px; height: 20px; border-radius: 50%;
+    background: var(--accent); color: var(--bg); display: grid; place-items: center; font-weight: 700; font-size: .8rem; }
+  .note.tip::before { content: "\2713"; }
+  .note b:first-child { display: block; margin-bottom: 6px; }
+  .note p { margin: 0; }
+  main details { border: 1px solid var(--line); border-radius: 6px; padding: 12px 18px; margin-bottom: 10px; }
+  main summary { cursor: pointer; font-weight: 700; }
+  main details p { margin: 10px 0 0; }
+  .next { border-top: 1px solid var(--line); margin-top: 8px; }
+
+  .contents { padding: 28px 24px 24px 0; font-size: .9rem; }
+  .contents strong { display: block; font-size: 1.05rem; margin-bottom: 10px; }
+  .contents a { display: block; padding: 5px 14px; color: var(--muted); text-decoration: none; border-left: 3px solid var(--line); }
+  .contents a:hover, .contents a.on { color: var(--accent); border-left-color: var(--accent); }
+  footer { border-top: 1px solid var(--line); padding: 28px 32px; color: var(--muted); font-size: .92rem; }
+
+  @media (max-width: 1100px) { .layout { grid-template-columns: 270px minmax(0, 1fr); } .contents { display: none; } }
+  @media (max-width: 800px) {
+    header { position: static; }
+    .bar { padding-inline: 20px; }
+    .sub { gap: 16px; }
+    .layout { grid-template-columns: minmax(0, 1fr); }
+    .side { position: static; height: auto; max-height: none; border-right: 0; border-bottom: 1px solid var(--line); padding-block: 12px; }
+    .menu > summary { display: list-item; cursor: pointer; font-weight: 700; padding: 6px 20px; }
+    .menu > input { margin-top: 10px; }
+    h2 { scroll-margin-top: 16px; }
+    main { padding: 20px 20px 56px; }
+  }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+</style>
+</head>
+<body>
+<header>
+  <nav class="bar top" aria-label="Main">
+    <a class="brand" href="index.html"><img src="assets/clarion-icon-only.jpg" alt="" width="32" height="32">CLARION</a>
+    <div class="links">
+      <a href="index.html">Home</a>
+      <a href="https://github.com/Yashraghuvans/Clarion">GitHub</a>
+    </div>
+  </nav>
+  <div class="bar sub"><strong>CLARION Guide</strong><span>Guides</span></div>
+</header>
+
+<div class="layout">
+  <nav class="side" aria-label="Guide topics">
+    <details class="menu" open>
+      <summary>All topics</summary>
+      <input type="search" id="q" placeholder="Search the guide" aria-label="Search the guide">
+      <details open><summary>Get Started</summary><ul>
+        <li><a href="#features">CLARION Overview</a></li>
+        <li><a href="#requirements">Requirements</a></li>
+      </ul></details>
+      <details open><summary>Install and Set Up</summary><ul>
+        <li><a href="#install">Install the Package</a></li>
+        <li><a href="#setup">Set Up Users and Pages</a></li>
+        <li><a href="#data">Prepare Your Data</a></li>
+      </ul></details>
+      <details open><summary>Investigate Failures</summary><ul>
+        <li><a href="#use">Run an Investigation</a></li>
+        <li><a href="#read">Read the Result</a></li>
+      </ul></details>
+      <details open><summary>Administer</summary><ul>
+        <li><a href="#admin">Settings and Security</a></li>
+        <li><a href="#help">Troubleshooting</a></li>
+      </ul></details>
+      <p class="empty" id="empty" hidden>No topics match.</p>
+    </details>
+  </nav>
+
+  <main>
+    <p class="crumbs" id="crumbs" hidden></p>
+
+    <article id="features">
+      <h1>CLARION Overview</h1>
+      <p>CLARION Plant Intelligence Copilot helps maintenance teams investigate recurring equipment failures. From an Asset record, one click gathers past Work Orders, matching failures on sister assets and the approved procedure into a brief that links back to its evidence.</p>
+      <p>This guide covers version <strong>0.1.0-2</strong> of the managed package. Screenshots are from a fresh install in a scratch org with sample data.</p>
+      <h2>Features</h2>
+      <div class="table"><table>
+        <tr><th>Feature</th><th>What it does</th></tr>
+        <tr><td>One-click investigation</td><td>A button on the Asset record gathers the evidence and opens the result.</td></tr>
+        <tr><td>Failure history</td><td>Completed Work Orders on the asset, with failure codes, resolutions and technician notes.</td></tr>
+        <tr><td>Similar failures</td><td>The same failure code on other assets in the same product family.</td></tr>
+        <tr><td>Approved procedure</td><td>The matching standard operating procedure, when one exists.</td></tr>
+        <tr><td>Investigation brief</td><td>Suggested causes with a confidence level and a list of missing information.</td></tr>
+        <tr><td>Works with AI off</td><td>History, similar failures and procedures still appear.</td></tr>
+        <tr><td>Saved investigations</td><td>The latest result is stored on the Asset for the next person.</td></tr>
+        <tr><td>Asset Directory</td><td>A list of assets with their completed Work Order counts.</td></tr>
+      </table></div>
+    </article>
+
+    <article id="requirements">
+      <h1>Requirements</h1>
+      <p>Check your org before you install CLARION.</p>
+      <h2>Your Org Needs</h2>
+      <ul>
+        <li>Lightning Experience.</li>
+        <li><strong>Field Service enabled</strong>, so that Work Orders are available.</li>
+        <li>A System Administrator login to install and set up.</li>
+      </ul>
+      <div class="note tip"><b>Tip</b><p>Einstein is not required. The default brief is built inside your org without an AI model.</p></div>
+    </article>
+
+    <article id="install">
+      <h1>Install the CLARION Package</h1>
+      <p>Install the managed package from its install link or with the Salesforce CLI.</p>
+      <h2>Before You Begin</h2>
+      <div class="table"><table>
+        <tr><th colspan="2">User Permissions Needed</th></tr>
+        <tr><td>To install packages:</td><td>Download AppExchange Packages</td></tr>
+      </table></div>
+      <h2>Install from the Link</h2>
+      <ol>
+        <li>Open the <a href="https://login.salesforce.com/packaging/installPackage.apexp?p0=04tdM000000eQrpQAE">package install link</a> and log in as an administrator. For a sandbox, replace <code>login.salesforce.com</code> in the address with <code>test.salesforce.com</code>.</li>
+        <li>Choose <strong>Install for Admins Only</strong>. You grant access to other users with a permission set later.</li>
+        <li>Tick the acknowledgement. Salesforce shows it because the package is not an AppExchange listing.</li>
+        <li>Click <strong>Install</strong> and wait for the confirmation.</li>
+      </ol>
+      <figure><a href="assets/guide/install.jpg"><img src="assets/guide/install.jpg" alt="Salesforce package installer for Clarion Plant Intelligence Copilot with Install for Admins Only selected and the acknowledgement ticked" loading="lazy"></a><figcaption>The package installer.</figcaption></figure>
+      <h2>Install from the Command Line</h2>
+      <pre tabindex="0"><code>sf package install --package 04tdM000000eQrpQAE -o &lt;your-org&gt; --wait 20 --publish-wait 10</code></pre>
+      <h2>Verify the Installation</h2>
+      <p>In Setup, open <strong>Installed Packages</strong> and check that Clarion is listed.</p>
+      <figure><a href="assets/guide/packages.jpg"><img src="assets/guide/packages.jpg" alt="Installed Packages page in Salesforce Setup listing Clarion" loading="lazy"></a><figcaption>Installed Packages in Setup.</figcaption></figure>
+    </article>
+
+    <article id="setup">
+      <h1>Set Up Users and Pages</h1>
+      <p>Give people access, find the Copilot card and add the evidence fields to Work Orders.</p>
+      <h2>Before You Begin</h2>
+      <div class="table"><table>
+        <tr><th colspan="2">User Permissions Needed</th></tr>
+        <tr><td>To assign permission sets:</td><td>Assign Permission Sets</td></tr>
+        <tr><td>To edit pages and layouts:</td><td>Customize Application</td></tr>
+      </table></div>
+      <h2>Assign the Permission Set</h2>
+      <p>In Setup, open <strong>Permission Sets</strong>, choose <strong>Plant Intelligence Copilot User</strong>, then <strong>Manage Assignments</strong>. Or run:</p>
+      <pre tabindex="0"><code>sf org assign permset -o &lt;your-org&gt; -n clarion__Plant_Intelligence_Copilot_User</code></pre>
+      <figure><a href="assets/guide/permset.jpg"><img src="assets/guide/permset.jpg" alt="Plant Intelligence Copilot User permission set in Salesforce Setup" loading="lazy"></a><figcaption>The packaged permission set.</figcaption></figure>
+      <h2>Open the Clarion App</h2>
+      <p>Open the <strong>App Launcher</strong> and choose <strong>Clarion</strong>. Asset records opened inside this app show the Plant Intelligence Copilot card.</p>
+      <div class="note"><b>Note</b><p>The card does not appear in other apps by default. In the Sales app, for example, you see the standard Asset page. To add it there, open an Asset, choose <strong>Edit Page</strong> from the gear menu, and activate <strong>Asset Record Page PIC</strong>, or drag the <strong>investigateFailure</strong> component onto your own page.</p></div>
+      <figure><a href="assets/guide/asset.jpg"><img src="assets/guide/asset.jpg" alt="Asset record in the Clarion app with the Plant Intelligence Copilot card on the right" loading="lazy"></a><figcaption>An Asset in the Clarion app.</figcaption></figure>
+      <h2>Add the Work Order Fields</h2>
+      <p>Technicians need somewhere to record the evidence. In <strong>Object Manager &gt; Work Order &gt; Page Layouts</strong>, add these three fields:</p>
+      <ul>
+        <li><strong>Failure Code</strong></li>
+        <li><strong>Technician Notes</strong></li>
+        <li><strong>Resolution Summary</strong></li>
+      </ul>
+    </article>
+
+    <article id="data">
+      <h1>Prepare Your Data</h1>
+      <p>CLARION reads records you already keep. Results are only as good as these fields.</p>
+      <h2>Fields CLARION Reads</h2>
+      <div class="table"><table>
+        <tr><th>Record</th><th>What to fill in</th></tr>
+        <tr><td>Product</td><td><strong>Product Family</strong>. Similar failures and procedures are matched on it.</td></tr>
+        <tr><td>Asset</td><td>A linked Product and Account.</td></tr>
+        <tr><td>Work Order</td><td>The Asset, <strong>Status = Completed</strong>, an End Date, Failure Code, Technician Notes and Resolution Summary.</td></tr>
+      </table></div>
+      <h2>Included Procedures</h2>
+      <p>The package ships six sample procedures. A procedure is shown only when both the failure code and the product family match exactly.</p>
+      <div class="table"><table>
+        <tr><th>Failure code</th><th>Product family</th><th>Procedure</th></tr>
+        <tr><td><code>BEARING-021</code></td><td>Centrifugal Pump</td><td>SOP-M-014, bearing inspection</td></tr>
+        <tr><td><code>SEAL-008</code></td><td>Centrifugal Pump</td><td>SOP-M-022, mechanical seal leak response</td></tr>
+        <tr><td><code>CAV-003</code></td><td>Centrifugal Pump</td><td>SOP-M-031, cavitation diagnostics</td></tr>
+        <tr><td><code>COMP-014</code></td><td>Air Compressor</td><td>SOP-M-018, unload valve service</td></tr>
+        <tr><td><code>MOTOR-005</code></td><td>Induction Motor</td><td>SOP-E-009, overcurrent trip review</td></tr>
+        <tr><td><code>HX-002</code></td><td>Heat Exchanger</td><td>SOP-M-027, heat exchanger performance check</td></tr>
+      </table></div>
+      <div class="note"><b>Note</b><p>These are examples, not your site procedures. For other codes the result says that no approved procedure is on file.</p></div>
+    </article>
+
+    <article id="use">
+      <h1>Run an Investigation</h1>
+      <p>Start from an Asset and get the evidence in one click.</p>
+      <h2>Before You Begin</h2>
+      <div class="table"><table>
+        <tr><th colspan="2">User Permissions Needed</th></tr>
+        <tr><td>To investigate a failure:</td><td>Plant Intelligence Copilot User permission set, and access to the Asset and its Work Orders</td></tr>
+      </table></div>
+      <h2>Steps</h2>
+      <ol>
+        <li>Open an Asset in the Clarion app. The <strong>Asset Directory</strong> tab lists assets and their completed Work Order counts. Choose <strong>Open hub</strong> from a row's menu.</li>
+        <li>Click <strong>Investigate This Failure</strong>.</li>
+        <li>Read the result in the window that opens.</li>
+        <li>Click <strong>Close</strong>. The result is saved on the Asset.</li>
+      </ol>
+      <figure><a href="assets/guide/directory.jpg"><img src="assets/guide/directory.jpg" alt="Asset Directory listing six plant assets with product, status and completed work order count" loading="lazy"></a><figcaption>The Asset Directory.</figcaption></figure>
+      <h2>Reopen a Saved Result</h2>
+      <p>After a run, the card offers the saved result, or a new investigation with current data.</p>
+      <figure><a href="assets/guide/saved.jpg"><img src="assets/guide/saved.jpg" alt="Plant Intelligence Copilot card showing the last saved investigation with View last investigation and Re-investigate buttons" loading="lazy"></a><figcaption>A saved investigation.</figcaption></figure>
+    </article>
+
+    <article id="read">
+      <h1>Read the Result</h1>
+      <p>The result shows a summary, the suggested cause and the records behind it.</p>
+      <h2>Summary and Suggested Cause</h2>
+      <figure><a href="assets/guide/result-summary.jpg"><img src="assets/guide/result-summary.jpg" alt="Investigation result for Cooling Water Pump P-101A with primary failure code BEARING-021, charts, brief and a high confidence suggested cause" loading="lazy"></a><figcaption>A pump with three bearing failures.</figcaption></figure>
+      <ul>
+        <li><strong>Primary failure code</strong> is the code on the most recently completed Work Order that has one.</li>
+        <li><strong>Repeat on this asset</strong> counts how often that code appears in this asset's history.</li>
+        <li><strong>Similar failures</strong> counts the same code across the product family, including this asset.</li>
+      </ul>
+      <h2>Checks, History and Procedure</h2>
+      <figure><a href="assets/guide/result-history.jpg"><img src="assets/guide/result-history.jpg" alt="Missing information, recommended checks and the asset failure history table" loading="lazy"></a><figcaption>Recommended checks and the Work Orders behind them. Open record takes you to the source.</figcaption></figure>
+      <figure><a href="assets/guide/result-procedure.jpg"><img src="assets/guide/result-procedure.jpg" alt="Similar failures table and the approved procedure SOP-M-014 version 2.1" loading="lazy"></a><figcaption>Failures on sibling assets and the approved procedure.</figcaption></figure>
+      <h2>What the Ratings Mean</h2>
+      <div class="table"><table>
+        <tr><th>Data quality</th><th>Meaning</th></tr>
+        <tr><td>SUFFICIENT</td><td>Two or more completed Work Orders on the asset.</td></tr>
+        <tr><td>SPARSE</td><td>Only one. Treat the brief with caution.</td></tr>
+        <tr><td>INSUFFICIENT</td><td>None. No brief is written.</td></tr>
+      </table></div>
+      <div class="table"><table>
+        <tr><th>Confidence</th><th>Rule</th></tr>
+        <tr><td>High</td><td>The code appears two or more times on this asset.</td></tr>
+        <tr><td>Medium</td><td>Otherwise, two or more matches in the product family.</td></tr>
+        <tr><td>Low</td><td>Anything less.</td></tr>
+      </table></div>
+      <figure><a href="assets/guide/sparse.jpg"><img src="assets/guide/sparse.jpg" alt="Result for a motor with one work order, marked SPARSE with low confidence" loading="lazy"></a><figcaption>One Work Order: sparse data and low confidence. The wording "repeat failure pattern" appears even here, so check the confidence level.</figcaption></figure>
+      <div class="note"><b>Important</b><p>Every cause is a suggestion. An authorized engineer must verify it. CLARION does not replace engineering judgment, OEM guidance, or your safety and lockout procedures.</p></div>
+    </article>
+
+    <article id="admin">
+      <h1>Settings and Security</h1>
+      <p>Turn the brief on or off and understand what CLARION can access.</p>
+      <h2>Before You Begin</h2>
+      <div class="table"><table>
+        <tr><th colspan="2">User Permissions Needed</th></tr>
+        <tr><td>To manage custom settings:</td><td>Customize Application</td></tr>
+      </table></div>
+      <h2>Change the Settings</h2>
+      <p>In Setup, open <strong>Custom Settings</strong>, choose <strong>Manage</strong> beside <strong>PIC Copilot Settings</strong>, then create or edit the org default.</p>
+      <div class="table"><table>
+        <tr><th>Setting</th><th>Effect</th></tr>
+        <tr><td><strong>AI Enabled</strong></td><td>Turns the brief on or off. It is on until you create an org default with it unticked.</td></tr>
+        <tr><td><strong>Prompt Template Developer Name</strong></td><td>Leave blank for the built-in brief. Set it only if you have deployed the optional <a href="https://github.com/Yashraghuvans/Clarion/blob/main/einstein-metadata/README.md">Einstein prompt template</a>.</td></tr>
+      </table></div>
+      <figure><a href="assets/guide/settings.jpg"><img src="assets/guide/settings.jpg" alt="PIC Copilot Settings custom setting in Salesforce Setup" loading="lazy"></a><figcaption>PIC Copilot Settings.</figcaption></figure>
+      <h2>Use CLARION with AI Off</h2>
+      <figure><a href="assets/guide/ai-off.jpg"><img src="assets/guide/ai-off.jpg" alt="Result with AI disabled showing raw history without a brief" loading="lazy"></a><figcaption>With AI off: the evidence without a brief.</figcaption></figure>
+      <h2>Security</h2>
+      <ul>
+        <li>The AI layer never writes to Salesforce. CLARION itself saves the latest result on the Asset.</li>
+        <li>Record queries run with the user's own access, so people see only what they are allowed to see.</li>
+        <li>The default brief makes no external calls.</li>
+      </ul>
+    </article>
+
+    <article id="help">
+      <h1>Troubleshooting</h1>
+      <p>Common problems and what to check.</p>
+      <h2>Common Problems</h2>
+      <details><summary>The Copilot card is missing</summary><p>Switch to the Clarion app, or activate Asset Record Page PIC for the app you use. See <a href="#setup">Set Up Users and Pages</a>.</p></details>
+      <details><summary>The failure history is empty</summary><p>Check that the Work Orders are linked to the Asset and have Status = Completed, and that the user has the permission set and access to those records.</p></details>
+      <details><summary>No approved procedure is shown</summary><p>The failure code and product family must match one of the six included procedures exactly.</p></details>
+      <details><summary>"AI analysis unavailable"</summary><p>A prompt template name is set but the template cannot be reached. Clear the setting to use the built-in brief.</p></details>
+      <h2>Known Issues in 0.1.0-2</h2>
+      <details><summary>The Asset Directory says it could not load assets</summary><p>The permission set does not include the directory's Apex class. Grant the class <code>clarion.PicAssetDirectoryService</code> through your own permission set or profile.</p></details>
+      <details><summary>Investigating shows an error instead of a result</summary><p>If saving the result fails, for example because the user cannot edit the Asset, the result is not shown. Give the user edit access to the Asset.</p></details>
+      <p style="margin-top:20px">Still stuck? <a href="https://github.com/Yashraghuvans/Clarion/issues">Open an issue on GitHub</a>.</p>
+    </article>
+  </main>
+
+  <aside class="contents" id="contents" aria-label="Contents"></aside>
+</div>
+
+<footer>CLARION Plant Intelligence Copilot. Built by <a href="https://github.com/Yashraghuvans">Yash Raghuvanshi</a>.</footer>
+
+<script>
+  // One article per view, chosen by the URL hash. Without JavaScript every article shows.
+  const articles = [...document.querySelectorAll('main article')];
+  const links = [...document.querySelectorAll('.side li a')];
+  const contents = document.getElementById('contents');
+  const crumbs = document.getElementById('crumbs');
+  const title = (a) => a.querySelector('h1').textContent;
+
+  articles.forEach((a, i) => {
+    a.querySelectorAll('h2').forEach((h, n) => { h.id = `${a.id}-${n + 1}`; });
+    const next = articles[i + 1];
+    if (next) a.insertAdjacentHTML('beforeend', `<div class="next"><h2>Next Steps</h2><p><a href="#${next.id}">${title(next)}</a></p></div>`);
+    const last = a.querySelector('.next h2');
+    if (last) last.id = `${a.id}-next`;
+  });
+
+  function show() {
+    const target = document.getElementById(location.hash.slice(1));
+    const article = (target && target.closest('article')) || articles[0];
+    articles.forEach((a) => { a.hidden = a !== article; });
+    links.forEach((l) => l.toggleAttribute('aria-current', l.hash === `#${article.id}`));
+    const group = document.querySelector(`.side a[href="#${article.id}"]`).closest('details');
+    group.open = true;
+    crumbs.hidden = false;
+    crumbs.innerHTML = `<a href="#features">CLARION Guide</a> / ${group.querySelector('summary').textContent} / ${title(article)}`;
+    contents.innerHTML = '<strong>Contents</strong>' +
+      [...article.querySelectorAll('h2')].map((h) => `<a href="#${h.id}">${h.textContent}</a>`).join('');
+    if (target && target !== article) target.scrollIntoView();
+    else scrollTo({ top: 0, behavior: 'instant' });
+    spy();
+  }
+
+  function spy() {
+    const heads = [...document.querySelectorAll('main article:not([hidden]) h2')];
+    const current = heads.filter((h) => h.getBoundingClientRect().top < 160).pop() || heads[0];
+    [...contents.querySelectorAll('a')].forEach((l) => l.classList.toggle('on', !!current && l.hash === `#${current.id}`));
+  }
+
+  document.getElementById('q').addEventListener('input', (e) => {
+    const q = e.target.value.trim().toLowerCase();
+    links.forEach((l) => { l.parentElement.hidden = !document.querySelector(l.hash).textContent.toLowerCase().includes(q); });
+    const groups = [...document.querySelectorAll('.menu details')];
+    groups.forEach((g) => { g.hidden = !g.querySelector('li:not([hidden])'); if (q) g.open = true; });
+    document.getElementById('empty').hidden = groups.some((g) => !g.hidden);
+  });
+
+  const menu = document.querySelector('.menu');
+  const narrow = matchMedia('(max-width: 800px)');
+  const sync = () => { menu.open = !narrow.matches; };
+  narrow.addEventListener('change', sync);
+  links.forEach((l) => l.addEventListener('click', () => { if (narrow.matches) menu.open = false; }));
+  addEventListener('hashchange', show);
+  addEventListener('scroll', spy, { passive: true });
+  sync();
+  show();
+</script>
+</body>
+</html>
